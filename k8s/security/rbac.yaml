@@ -1,0 +1,40 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: microservice-config-reader
+  namespace: car-rental
+rules:
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    resourceNames: ["car-rental-config"]
+    verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: car-rental-config-reader-binding
+  namespace: car-rental
+subjects:
+  - kind: ServiceAccount
+    name: car-rental-sa
+    namespace: car-rental
+  - kind: ServiceAccount
+    name: billing-sa
+    namespace: car-rental
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: microservice-config-reader
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: car-rental-readonly-viewer
+  namespace: car-rental
+rules:
+  - apiGroups: [""]
+    resources: ["pods", "services", "pods/log"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    verbs: ["get", "list", "watch"]

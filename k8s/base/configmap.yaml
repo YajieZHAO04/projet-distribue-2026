@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: car-rental-config
+  namespace: car-rental
+data:
+  SPRING_PROFILES_ACTIVE: "postgres"
+  DB_HOST: "postgres"
+  DB_PORT: "5432"
+  DB_NAME: "carrental"
+  BILLING_GRPC_HOST: "billing-service"
+  BILLING_GRPC_PORT: "9090"
+  BILLING_HTTP_URL: "http://billing-service:8081"
+  RECEIPTS_DIR: "/data/receipts"

@@ -1,0 +1,56 @@
+syntax = "proto3";
+
+package billing;
+
+option java_multiple_files = true;
+option java_package = "com.mlsd.billing.grpc";
+option java_outer_classname = "BillingProto";
+
+service BillingGrpc {
+  rpc CalculateQuote (QuoteRequest) returns (QuoteResponse);
+  rpc CreateBooking (CreateBookingRequest) returns (BookingResponse);
+  rpc CloseBooking (CloseBookingRequest) returns (BookingResponse);
+}
+
+message QuoteRequest {
+  string plate_number = 1;
+  int32 daily_price = 2;
+  string begin_date = 3;
+  string end_date = 4;
+}
+
+message QuoteResponse {
+  string plate_number = 1;
+  int32 days = 2;
+  int32 daily_price = 3;
+  int32 discount_percent = 4;
+  int32 total_price = 5;
+}
+
+message CreateBookingRequest {
+  string plate_number = 1;
+  string brand = 2;
+  string model = 3;
+  int32 daily_price = 4;
+  string begin_date = 5;
+  string end_date = 6;
+}
+
+message CloseBookingRequest {
+  string plate_number = 1;
+}
+
+message BookingResponse {
+  int64 id = 1;
+  string plate_number = 2;
+  string brand = 3;
+  string model = 4;
+  string begin_date = 5;
+  string end_date = 6;
+  int32 days = 7;
+  int32 daily_price = 8;
+  int32 discount_percent = 9;
+  int32 total_price = 10;
+  string status = 11;
+  string receipt_file = 12;
+}

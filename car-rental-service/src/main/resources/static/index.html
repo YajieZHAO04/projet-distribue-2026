@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Car Rental Service</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <header class="site-header">
+        <div class="wrapper header-bar">
+            <div class="brand">
+                <h1>Car Rental</h1>
+                <span class="brand-sep">/</span>
+                <span class="brand-sub">Fleet Management</span>
+            </div>
+            <div class="header-actions">
+                <span id="health-status" class="health-pill">
+                    <span class="health-dot"></span>
+                    <span id="health-text">Checking...</span>
+                </span>
+                <span id="billing-status" class="health-pill">
+                    <span class="health-dot"></span>
+                    <span id="billing-text">Billing...</span>
+                </span>
+                <a class="link-btn" href="/cars" target="_blank" rel="noopener">JSON API</a>
+                <button id="open-add-btn" class="btn btn-primary" type="button">+ Add Car</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="wrapper page-body">
+        <section class="panel">
+            <div class="toolbar">
+                <div class="filter-group" role="tablist" aria-label="Filter by rental status">
+                    <button class="tab-btn active" data-filter="all" type="button">All</button>
+                    <button class="tab-btn" data-filter="available" type="button">Available</button>
+                    <button class="tab-btn" data-filter="rented" type="button">Rented</button>
+                </div>
+
+                <div class="toolbar-right">
+                    <input id="search-input" class="search-input" type="search"
+                           placeholder="Search plate, brand or model..." aria-label="Search cars">
+                    <span id="fleet-summary" class="summary-text">0 cars</span>
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table class="fleet-table">
+                    <thead>
+                        <tr>
+                            <th>Plate</th>
+                            <th>Vehicle</th>
+                            <th>Daily Rate</th>
+                            <th>Status</th>
+                            <th>Rental Dates</th>
+                            <th class="col-actions">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="car-tbody">
+                        <tr>
+                            <td colspan="6" class="empty-row">Loading fleet...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="panel bookings-panel">
+            <div class="toolbar">
+                <div class="section-heading">
+                    <span class="section-title">Rental Bookings</span>
+                    <span id="bookings-meta" class="summary-text">billing-service</span>
+                </div>
+                <button id="refresh-bookings-btn" class="btn btn-ghost" type="button">Refresh</button>
+            </div>
+
+            <div class="table-wrap">
+                <table class="fleet-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Plate</th>
+                            <th>Period</th>
+                            <th>Days</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                            <th>Receipt</th>
+                        </tr>
+                    </thead>
+                    <tbody id="booking-tbody">
+                        <tr>
+                            <td colspan="7" class="empty-row">No bookings recorded yet.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <details id="api-log-details" class="api-details">
+            <summary>
+                <span>Last API Request</span>
+                <span class="api-meta">
+                    <code id="log-method">GET</code>
+                    <code id="log-url">/cars</code>
+                    <span id="log-status" class="status-tag ok">200</span>
+                </span>
+            </summary>
+            <pre id="log-body" class="log-body">Waiting for response...</pre>
+        </details>
+    </main>
+
+    <div id="rent-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="rent-title">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h2 id="rent-title">Rent Vehicle</h2>
+                <button class="icon-close" data-close="rent-modal" type="button" aria-label="Close">&times;</button>
+            </div>
+            <form id="rent-form">
+                <input type="hidden" id="rent-plate">
+                <p id="rent-car-info" class="modal-subtitle"></p>
+                <div class="field">
+                    <label for="rent-begin">Start Date</label>
+                    <input id="rent-begin" type="date" required>
+                </div>
+                <div class="field">
+                    <label for="rent-end">End Date</label>
+                    <input id="rent-end" type="date" required>
+                </div>
+                <div id="rent-quote-box" class="quote-box hidden"></div>
+                <p id="rent-error" class="form-error hidden"></p>
+                <div class="modal-foot">
+                    <button class="btn btn-ghost" data-close="rent-modal" type="button">Cancel</button>
+                    <button class="btn btn-primary" type="submit">Confirm Rent</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="add-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="add-title">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h2 id="add-title">Add Car</h2>
+                <button class="icon-close" data-close="add-modal" type="button" aria-label="Close">&times;</button>
+            </div>
+            <form id="add-form">
+                <div class="field">
+                    <label for="add-plate">Plate Number</label>
+                    <input id="add-plate" type="text" placeholder="e.g. BB-555-CC" required>
+                </div>
+                <div class="field">
+                    <label for="add-brand">Brand</label>
+                    <input id="add-brand" type="text" placeholder="e.g. Audi" required>
+                </div>
+                <div class="field">
+                    <label for="add-model">Model</label>
+                    <input id="add-model" type="text" placeholder="e.g. A4" required>
+                </div>
+                <div class="field">
+                    <label for="add-price">Daily Price (€)</label>
+                    <input id="add-price" type="number" min="1" value="100" required>
+                </div>
+                <p id="add-error" class="form-error hidden"></p>
+                <div class="modal-foot">
+                    <button class="btn btn-ghost" data-close="add-modal" type="button">Cancel</button>
+                    <button class="btn btn-primary" type="submit">Save Car</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="delete-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="delete-title">
+        <div class="modal-box modal-sm">
+            <div class="modal-head">
+                <h2 id="delete-title">Remove Car</h2>
+                <button class="icon-close" data-close="delete-modal" type="button" aria-label="Close">&times;</button>
+            </div>
+            <p id="delete-message" class="modal-subtitle"></p>
+            <div class="modal-foot">
+                <button class="btn btn-ghost" data-close="delete-modal" type="button">Cancel</button>
+                <button id="confirm-delete-btn" class="btn btn-danger" type="button">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast hidden" role="status"></div>
+
+    <script src="/app.js"></script>
+</body>
+</html>

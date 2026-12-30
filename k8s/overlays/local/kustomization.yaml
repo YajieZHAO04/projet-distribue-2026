@@ -1,0 +1,15 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../base
+  - ../../security
+
+# Update newName to match your Docker Hub username
+images:
+  - name: yajiezhao04/projet-distribue-2026-service1
+    newName: yajiezhao04/projet-distribue-2026-service1
+    newTag: "latest"
+  - name: yajiezhao04/projet-distribue-2026-service2
+    newName: yajiezhao04/projet-distribue-2026-service2
+    newTag: "latest"

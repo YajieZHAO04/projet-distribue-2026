@@ -1,0 +1,79 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: car-rental-postgres
+    environment:
+      POSTGRES_DB: ${DB_NAME:-carrental}
+      POSTGRES_USER: ${DB_USER:-carrental}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-carrental123}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-carrental} -d ${DB_NAME:-carrental}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  billing-service:
+    build:
+      context: ./billing-service
+      dockerfile: Dockerfile
+    image: yajiezhao04/projet-distribue-2026-service2:latest
+    container_name: billing-service
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: postgres
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-carrental}
+      DB_USER: ${DB_USER:-carrental}
+      DB_PASSWORD: ${DB_PASSWORD:-carrental123}
+      RECEIPTS_DIR: /data/receipts
+    ports:
+      - "8081:8081"
+      - "9090:9090"
+    volumes:
+      - receipts-data:/data/receipts
+
+  car-rental-service:
+    build:
+      context: ./car-rental-service
+      dockerfile: Dockerfile
+    image: yajiezhao04/projet-distribue-2026-service1:latest
+    container_name: car-rental-service
+    depends_on:
+      postgres:
+        condition: service_healthy
+      billing-service:
+        condition: service_started
+    environment:
+      SPRING_PROFILES_ACTIVE: postgres
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-carrental}
+      DB_USER: ${DB_USER:-carrental}
+      DB_PASSWORD: ${DB_PASSWORD:-carrental123}
+      BILLING_GRPC_HOST: billing-service
+      BILLING_GRPC_PORT: 9090
+      BILLING_HTTP_URL: http://billing-service:8081
+    ports:
+      - "8080:8080"
+
+  gateway:
+    image: nginx:1.27-alpine
+    container_name: car-rental-gateway
+    depends_on:
+      - car-rental-service
+      - billing-service
+    ports:
+      - "8088:80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+
+volumes:
+  postgres-data:
+  receipts-data:
